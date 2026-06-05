@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Ratio Analysis &amp; Benchmarking Dashboard — CA Ritesh Kamboj</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#EEF3FB;
+  --surface:#FFFFFF;
+  --surface2:#F4F8FF;
+  --surface3:#DDE8F8;
+  --border:#C5D8F0;
+  --border2:#A3BEE0;
+  --text:#0D1E35;
+  --text2:#3B5A8A;
+  --text3:#7B9CC2;
+  --ink:#0A1628;
+  --red:#C0392B;
+  --red-light:#FDF0EE;
+  --red-border:#E8B4B0;
+  --green:#1A7A45;
+  --green-light:#EEF7F2;
+  --green-border:#A8D9BB;
+  --amber:#B5620A;
+  --amber-light:#FDF4E7;
+  --amber-border:#E8C88A;
+  --blue:#1B4F8A;
+  --blue-light:#EBF1FB;
+  --blue-border:#A3BEE0;
+  --blue-dark:#0A2F5E;
+  --blue-mid:#2563AB;
+  --flag:#C0392B;
+  --flag-bg:#FDF0EE;
+  --r:8px;
+  --rlg:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+.page{max-width:1100px;margin:0 auto;padding:2rem 1.5rem 5rem}
+
+/* HEADER */
+header{
+  display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;
+  margin-bottom:2rem;padding:1.5rem 2rem;
+  background:linear-gradient(135deg,var(--blue-dark) 0%,var(--blue-mid) 100%);
+  border-radius:var(--rlg);
+  box-shadow:0 4px 24px rgba(10,47,94,.18);
+}
+.brand-name{font-family:'Playfair Display',serif;font-size:26px;color:#FFFFFF;line-height:1;margin-bottom:3px;letter-spacing:.01em}
+.brand-by{font-size:11px;color:rgba(255,255,255,.65);font-weight:500;letter-spacing:.07em;text-transform:uppercase}
+.header-right{text-align:right}
+.header-tag{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:6px}
+h1{font-family:'Playfair Display',serif;font-size:26px;font-weight:400;color:#FFFFFF;line-height:1.15;margin-bottom:6px}
+.header-sub{font-size:12px;color:rgba(255,255,255,.7);line-height:1.6;max-width:580px;text-align:left}
+.header-badge{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:600;color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:4px 12px;margin-top:10px;background:rgba(255,255,255,.08);letter-spacing:.05em;text-transform:uppercase}
+
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border2);margin-bottom:1.5rem;background:var(--surface);border-radius:var(--r) var(--r) 0 0;overflow:hidden;box-shadow:0 1px 4px rgba(10,47,94,.06)}
+.tab{padding:11px 22px;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s;white-space:nowrap}
+.tab:hover{color:var(--blue);background:var(--blue-light)}
+.tab.active{color:var(--blue-dark);border-bottom-color:var(--blue-mid);font-weight:700;background:var(--surface)}
+
+/* PANELS */
+.panel{display:none}.panel.active{display:block}
+
+/* INPUT GRID */
+.input-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);padding:1.4rem;margin-bottom:1rem;box-shadow:0 1px 6px rgba(10,47,94,.05)}
+.is-title{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue-mid);margin-bottom:1rem;padding-bottom:.6rem;border-bottom:2px solid var(--blue-light)}
+.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.ifield{display:flex;flex-direction:column;gap:4px}
+.ifield label{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.03em}
+.ifield input{font-family:'IBM Plex Mono',monospace;font-size:13px;padding:8px 10px;border:1px solid var(--border2);border-radius:var(--r);background:var(--surface2);color:var(--text);width:100%;outline:none;transition:border .15s}
+.ifield input:focus{border-color:var(--blue-mid);box-shadow:0 0 0 3px rgba(37,99,171,.1)}
+.ifield input.flagged{border-color:var(--red);background:var(--red-light)}
+.ifield .flag-note{font-size:10px;color:var(--red);margin-top:2px;font-weight:500}
+.calc-btn{margin-top:1rem;padding:12px 32px;background:linear-gradient(135deg,var(--blue-dark),var(--blue-mid));color:#fff;border:none;border-radius:var(--r);font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.05em;transition:opacity .15s;box-shadow:0 3px 12px rgba(10,47,94,.25)}
+.calc-btn:hover{opacity:.88}
+
+/* RATIO CARDS */
+.ratio-section{margin-bottom:1.5rem}
+.rs-title{font-family:'Playfair Display',serif;font-size:16px;color:var(--blue-dark);margin-bottom:.75rem;display:flex;align-items:center;gap:8px}
+.rs-title::after{content:'';flex:1;height:2px;background:linear-gradient(to right,var(--blue-border),transparent)}
+.ratio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.ratio-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;transition:box-shadow .15s}
+.ratio-card:hover{box-shadow:0 4px 16px rgba(10,47,94,.1)}
+.ratio-card.flag{border-color:var(--red-border);background:var(--red-light)}
+.ratio-card.warn{border-color:var(--amber-border);background:var(--amber-light)}
+.ratio-card.good{border-color:var(--green-border);background:var(--green-light)}
+.rc-name{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.ratio-card.flag .rc-name{color:var(--red)}
+.ratio-card.warn .rc-name{color:var(--amber)}
+.ratio-card.good .rc-name{color:var(--green)}
+.rc-val{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:500;color:var(--ink);line-height:1;margin-bottom:4px}
+.rc-bench{font-size:11px;color:var(--text3);margin-bottom:2px}
+.rc-status{font-size:10px;font-weight:700;letter-spacing:.05em}
+.ratio-card.flag .rc-status{color:var(--red)}
+.ratio-card.warn .rc-status{color:var(--amber)}
+.ratio-card.good .rc-status{color:var(--green)}
+
+/* VARIANCE TABLE */
+.vtable{width:100%;border-collapse:collapse;font-size:13px}
+.vtable th{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--blue-mid);padding:8px 12px;text-align:left;border-bottom:2px solid var(--border2);background:var(--blue-light)}
+.vtable td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text2)}
+.vtable td:first-child{color:var(--text);font-weight:500}
+.vtable td.num{font-family:'IBM Plex Mono',monospace;text-align:right}
+.vtable tr.flagrow{background:var(--red-light)}
+.vtable tr.flagrow td{border-bottom-color:var(--red-border)}
+.vtable tr.flagrow td:first-child{color:var(--red);font-weight:600}
+.vtable tr.warnrow{background:var(--amber-light)}
+.vtable tr.warnrow td{border-bottom-color:var(--amber-border)}
+.flag-badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;margin-left:6px}
+.fb-red{background:var(--red);color:#fff}
+.fb-amber{background:var(--amber);color:#fff}
+.fb-green{background:var(--green);color:#fff}
+.fb-blue{background:var(--blue-mid);color:#fff}
+
+/* CHART AREA */
+.chart-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);padding:1.25rem;margin-bottom:1rem;box-shadow:0 1px 6px rgba(10,47,94,.05)}
+.cw-title{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--blue-mid);margin-bottom:1rem}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.chart-grid{grid-template-columns:1fr}}
+
+/* FLAGS PANEL */
+.flag-panel{background:var(--red-light);border:1px solid var(--red-border);border-radius:var(--rlg);padding:1.25rem;margin-bottom:1rem}
+.fp-title{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:.75rem;display:flex;align-items:center;gap:6px}
+.fp-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--red-border);font-size:13px;color:var(--red)}
+.fp-item:last-child{border-bottom:none}
+.fp-icon{width:18px;height:18px;background:var(--red);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px}
+.fp-text{color:var(--text);line-height:1.5}
+.fp-text strong{color:var(--red)}
+
+/* MISSTATEMENT POTENTIAL */
+.msp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1rem}
+.msp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;box-shadow:0 1px 6px rgba(10,47,94,.05)}
+.msp-lbl{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.msp-val{font-family:'Playfair Display',serif;font-size:22px;color:var(--ink);margin-bottom:2px}
+.msp-sub{font-size:11px;color:var(--text3)}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--text3)}
+.empty-state p{font-size:14px}
+
+/* INFO BOX */
+.info-box{background:var(--blue-light);border:1px solid var(--blue-border);border-radius:var(--r);padding:12px 16px;font-size:13px;color:var(--blue-dark);margin-bottom:1rem;line-height:1.6}
+
+/* FOOTER */
+footer{text-align:center;font-size:11px;color:var(--text3);margin-top:3rem;padding:1.25rem 1rem;border-top:none;background:linear-gradient(135deg,var(--blue-dark),var(--blue-mid));border-radius:var(--r);color:rgba(255,255,255,.6);line-height:1.9}
+footer .ft-brand{font-family:'Playfair Display',serif;font-size:16px;color:#fff;margin-bottom:3px}
+footer .ft-by{font-size:11px;color:rgba(255,255,255,.55)}
+
+@media(max-width:600px){
+  h1{font-size:20px}.brand-name{font-size:20px}
+  .ig{grid-template-columns:1fr 1fr}
+  .ratio-grid{grid-template-columns:1fr 1fr}
+  .msp-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div>
+    <div class="brand-name">CA Ritesh Kamboj</div>
+    <div class="brand-by">Chartered Accountant</div>
+  </div>
+  <div class="header-right">
+    <div class="header-tag">Audit &amp; Assurance · Analytical Procedures</div>
+    <h1>Ratio Analysis &amp; Benchmarking Dashboard</h1>
+    <p class="header-sub">Input two years of financial statements. All ratios compute instantly, variances are compared against revenue movement, and anomalies are flagged for audit follow-up.</p>
+    <div>
+      <span class="header-badge">ISA 520 · ISA 315 · ISA 330</span>
+    </div>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('input',this)">Financial Input</div>
+  <div class="tab" onclick="switchTab('variance',this)">Variance Analysis</div>
+  <div class="tab" onclick="switchTab('ratios',this)">Ratio Analysis</div>
+  <div class="tab" onclick="switchTab('flags',this)">Audit Flags</div>
+  <div class="tab" onclick="switchTab('charts',this)">Charts</div>
+</div>
+
+<!-- INPUT PANEL -->
+<div class="panel active" id="panel-input">
+
+  <div class="info-box">
+    Enter all values in <strong>₹ Lakhs</strong> (or any consistent unit). Leave blank if not applicable. Enter both years for variance detection. Year 1 = prior year, Year 2 = current year.
+  </div>
+
+  <!-- P&L -->
+  <div class="input-section">
+    <div class="is-title">Profit &amp; Loss Statement</div>
+    <div class="ig">
+      <div class="ifield"><label>Revenue (Year 1 — Prior)</label><input type="number" id="rev1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Revenue (Year 2 — Current)</label><input type="number" id="rev2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Cost of Goods Sold — Y1</label><input type="number" id="cogs1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Cost of Goods Sold — Y2</label><input type="number" id="cogs2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Gross Profit — Y1</label><input type="number" id="gp1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Gross Profit — Y2</label><input type="number" id="gp2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Operating Expenses — Y1</label><input type="number" id="opex1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Operating Expenses — Y2</label><input type="number" id="opex2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>EBITDA — Y1</label><input type="number" id="ebitda1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>EBITDA — Y2</label><input type="number" id="ebitda2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Depreciation &amp; Amortisation — Y1</label><input type="number" id="dep1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Depreciation &amp; Amortisation — Y2</label><input type="number" id="dep2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Interest / Finance Cost — Y1</label><input type="number" id="int1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Interest / Finance Cost — Y2</label><input type="number" id="int2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Profit Before Tax — Y1</label><input type="number" id="pbt1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Profit Before Tax — Y2</label><input type="number" id="pbt2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Tax Expense — Y1</label><input type="number" id="tax1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Tax Expense — Y2</label><input type="number" id="tax2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Profit After Tax — Y1</label><input type="number" id="pat1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Profit After Tax — Y2</label><input type="number" id="pat2" placeholder="0" oninput="liveFlag()"/></div>
+    </div>
+  </div>
+
+  <!-- BALANCE SHEET -->
+  <div class="input-section">
+    <div class="is-title">Balance Sheet</div>
+    <div class="ig">
+      <div class="ifield"><label>Fixed Assets / PPE — Y1</label><input type="number" id="fa1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Fixed Assets / PPE — Y2</label><input type="number" id="fa2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Inventory — Y1</label><input type="number" id="inv1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Inventory — Y2</label><input type="number" id="inv2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Trade Debtors — Y1</label><input type="number" id="deb1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Trade Debtors — Y2</label><input type="number" id="deb2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Cash &amp; Bank — Y1</label><input type="number" id="cash1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Cash &amp; Bank — Y2</label><input type="number" id="cash2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Other Current Assets — Y1</label><input type="number" id="oca1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Other Current Assets — Y2</label><input type="number" id="oca2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Total Assets — Y1</label><input type="number" id="ta1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Total Assets — Y2</label><input type="number" id="ta2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Trade Payables — Y1</label><input type="number" id="pay1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Trade Payables — Y2</label><input type="number" id="pay2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Short-term Borrowings — Y1</label><input type="number" id="stb1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Short-term Borrowings — Y2</label><input type="number" id="stb2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Total Current Liabilities — Y1</label><input type="number" id="tcl1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Total Current Liabilities — Y2</label><input type="number" id="tcl2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Long-term Debt — Y1</label><input type="number" id="ltd1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Long-term Debt — Y2</label><input type="number" id="ltd2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Total Debt — Y1</label><input type="number" id="td1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Total Debt — Y2</label><input type="number" id="td2" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Shareholders' Equity — Y1</label><input type="number" id="eq1" placeholder="0" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Shareholders' Equity — Y2</label><input type="number" id="eq2" placeholder="0" oninput="liveFlag()"/></div>
+    </div>
+  </div>
+
+  <!-- YEAR LABELS -->
+  <div class="input-section">
+    <div class="is-title">Year Labels &amp; Variance Threshold</div>
+    <div class="ig">
+      <div class="ifield"><label>Prior year label</label><input type="text" id="y1label" value="FY 2022-23" oninput="liveFlag()"/></div>
+      <div class="ifield"><label>Current year label</label><input type="text" id="y2label" value="FY 2023-24" oninput="liveFlag()"/></div>
+      <div class="ifield">
+        <label>Variance flag threshold (%)</label>
+        <input type="number" id="thresh" value="10" min="1" max="100" oninput="liveFlag()"/>
+      </div>
+      <div class="ifield" style="justify-content:flex-end">
+        <button class="calc-btn" onclick="runAll()">Calculate &amp; Analyse →</button>
+      </div>
+    </div>
+    <div style="margin-top:10px;font-size:12px;color:var(--text3);line-height:1.6;">
+      <strong style="color:var(--text2);">Variance flag logic:</strong> Any P&amp;L line item that moves by more than the threshold <em>above revenue growth</em> is flagged as an anomaly requiring audit explanation. Balance sheet items are flagged if they move more than 2× the threshold in absolute percentage terms.
+    </div>
+  </div>
+</div>
+
+<!-- VARIANCE PANEL -->
+<div class="panel" id="panel-variance">
+  <div id="variance-content"><div class="empty-state"><p>Enter financial data on the Input tab and click Calculate.</p></div></div>
+</div>
+
+<!-- RATIOS PANEL -->
+<div class="panel" id="panel-ratios">
+  <div id="ratios-content"><div class="empty-state"><p>Enter financial data on the Input tab and click Calculate.</p></div></div>
+</div>
+
+<!-- FLAGS PANEL -->
+<div class="panel" id="panel-flags">
+  <div id="flags-content"><div class="empty-state"><p>Enter financial data on the Input tab and click Calculate.</p></div></div>
+</div>
+
+<!-- CHARTS PANEL -->
+<div class="panel" id="panel-charts">
+  <div id="charts-content"><div class="empty-state"><p>Enter financial data on the Input tab and click Calculate.</p></div></div>
+</div>
+
+<footer>
+  <div class="ft-brand">CA Ritesh Kamboj</div>
+  <div class="ft-by">Chartered Accountant · Audit &amp; Assurance</div>
+  <div style="height:1px;background:rgba(255,255,255,.2);margin:10px auto;max-width:300px;"></div>
+  <div>ISA 520 (Analytical Procedures) · ISA 315 (Risk Assessment) · ISA 330 (Responses to Risk)<br>All analysis is for audit planning guidance only. Professional judgment must be applied.</div>
+</footer>
+
+</div>
+
+<script>
+function switchTab(t,el){
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(e=>e.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('panel-'+t).classList.add('active');
+}
+
+function v(id){return parseFloat(document.getElementById(id).value)||0}
+function s(id){return document.getElementById(id).value||''}
+function pct(a,b){if(!b)return null;return((a-b)/Math.abs(b))*100}
+function fmt(n){if(n===null||isNaN(n))return'—';return'₹'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function fmtP(n){if(n===null||isNaN(n))return'—';return(n>=0?'+':'')+n.toFixed(1)+'%'}
+function fmtR(n,dec=2){if(n===null||isNaN(n)||!isFinite(n))return'—';return n.toFixed(dec)+'x'}
+function fmtPct(n,dec=1){if(n===null||isNaN(n))return'—';return n.toFixed(dec)+'%'}
+
+let chartInstances={};
+function destroyChart(id){if(chartInstances[id]){chartInstances[id].destroy();delete chartInstances[id];}}
+
+function liveFlag(){
+  const rev1=v('rev1'),rev2=v('rev2');
+  if(!rev1||!rev2) return;
+  const revGrowth=pct(rev2,rev1);
+  const thresh=v('thresh')||10;
+  const items=[
+    {id1:'cogs1',id2:'cogs2'},{id1:'gp1',id2:'gp2'},{id1:'opex1',id2:'opex2'},
+    {id1:'ebitda1',id2:'ebitda2'},{id1:'dep1',id2:'dep2'},{id1:'int1',id2:'int2'},
+    {id1:'pbt1',id2:'pbt2'},{id1:'tax1',id2:'tax2'},{id1:'pat1',id2:'pat2'},
+    {id1:'inv1',id2:'inv2'},{id1:'deb1',id2:'deb2'},{id1:'pay1',id2:'pay2'}
+  ];
+  items.forEach(it=>{
+    const v1=v(it.id1),v2=v(it.id2);
+    if(!v1||!v2) return;
+    const chg=pct(v2,v1);
+    const excess=Math.abs(chg)-Math.abs(revGrowth);
+    const el=document.getElementById(it.id2);
+    const note=el.parentElement.querySelector('.flag-note');
+    if(excess>thresh){
+      el.classList.add('flagged');
+      if(!note){const n=document.createElement('div');n.className='flag-note';n.textContent='Movement exceeds revenue growth by '+excess.toFixed(1)+'%';el.parentElement.appendChild(n);}
+      else{note.textContent='Movement exceeds revenue growth by '+excess.toFixed(1)+'%';}
+    } else {
+      el.classList.remove('flagged');
+      if(note) note.remove();
+    }
+  });
+}
+
+function runAll(){
+  const y1=s('y1label'),y2=s('y2label');
+  const thresh=v('thresh')||10;
+  const rev1=v('rev1'),rev2=v('rev2');
+  const cogs1=v('cogs1'),cogs2=v('cogs2');
+  const gp1=v('gp1'),gp2=v('gp2');
+  const opex1=v('opex1'),opex2=v('opex2');
+  const ebitda1=v('ebitda1'),ebitda2=v('ebitda2');
+  const dep1=v('dep1'),dep2=v('dep2');
+  const int1=v('int1'),int2=v('int2');
+  const pbt1=v('pbt1'),pbt2=v('pbt2');
+  const tax1=v('tax1'),tax2=v('tax2');
+  const pat1=v('pat1'),pat2=v('pat2');
+  const fa1=v('fa1'),fa2=v('fa2');
+  const inv1=v('inv1'),inv2=v('inv2');
+  const deb1=v('deb1'),deb2=v('deb2');
+  const cash1=v('cash1'),cash2=v('cash2');
+  const oca1=v('oca1'),oca2=v('oca2');
+  const ta1=v('ta1'),ta2=v('ta2');
+  const pay1=v('pay1'),pay2=v('pay2');
+  const stb1=v('stb1'),stb2=v('stb2');
+  const tcl1=v('tcl1'),tcl2=v('tcl2');
+  const ltd1=v('ltd1'),ltd2=v('ltd2');
+  const td1=v('td1'),td2=v('td2');
+  const eq1=v('eq1'),eq2=v('eq2');
+
+  const revGrowth=pct(rev2,rev1);
+
+  const varItems=[
+    {name:'Revenue',v1:rev1,v2:rev2,isRev:true},
+    {name:'Cost of Goods Sold',v1:cogs1,v2:cogs2},
+    {name:'Gross Profit',v1:gp1,v2:gp2},
+    {name:'Operating Expenses',v1:opex1,v2:opex2},
+    {name:'EBITDA',v1:ebitda1,v2:ebitda2},
+    {name:'Depreciation & Amortisation',v1:dep1,v2:dep2},
+    {name:'Interest / Finance Cost',v1:int1,v2:int2},
+    {name:'Profit Before Tax',v1:pbt1,v2:pbt2},
+    {name:'Tax Expense',v1:tax1,v2:tax2},
+    {name:'Profit After Tax',v1:pat1,v2:pat2},
+    {name:'Fixed Assets / PPE',v1:fa1,v2:fa2,isBS:true},
+    {name:'Inventory',v1:inv1,v2:inv2,isBS:true},
+    {name:'Trade Debtors',v1:deb1,v2:deb2,isBS:true},
+    {name:'Cash & Bank',v1:cash1,v2:cash2,isBS:true},
+    {name:'Total Assets',v1:ta1,v2:ta2,isBS:true},
+    {name:'Trade Payables',v1:pay1,v2:pay2,isBS:true},
+    {name:'Short-term Borrowings',v1:stb1,v2:stb2,isBS:true},
+    {name:'Total Current Liabilities',v1:tcl1,v2:tcl2,isBS:true},
+    {name:'Long-term Debt',v1:ltd1,v2:ltd2,isBS:true},
+    {name:'Total Debt',v1:td1,v2:td2,isBS:true},
+    {name:"Shareholders' Equity",v1:eq1,v2:eq2,isBS:true}
+  ];
+
+  const allFlags=[];
+
+  let vtHtml='<div class="chart-wrap"><div class="cw-title">Year-on-year variance — all line items</div>';
+  vtHtml+='<div style="overflow-x:auto"><table class="vtable"><thead><tr><th>Line item</th><th>'+y1+'</th><th>'+y2+'</th><th>Change (₹)</th><th>Change (%)</th><th>vs Revenue</th><th>Status</th></tr></thead><tbody>';
+
+  varItems.forEach(it=>{
+    if(!it.v1&&!it.v2) return;
+    const chg=it.v2-it.v1;
+    const chgPct=pct(it.v2,it.v1);
+    const vsRev=chgPct!==null&&revGrowth!==null?chgPct-revGrowth:null;
+    let rowClass='',badge='',flagMsg='';
+
+    if(it.isRev){
+      rowClass=''; badge=`<span class="flag-badge fb-blue">BENCHMARK</span>`;
+    } else if(it.isBS){
+      if(chgPct!==null&&Math.abs(chgPct)>thresh*2){
+        rowClass='flagrow';
+        badge=`<span class="flag-badge fb-red">FLAG</span>`;
+        flagMsg=it.name+' moved by '+fmtP(chgPct)+' (threshold: ±'+Math.round(thresh*2)+'%) — requires audit explanation.';
+        allFlags.push({sev:'red',text:flagMsg});
+      } else if(chgPct!==null&&Math.abs(chgPct)>thresh){
+        rowClass='warnrow';
+        badge=`<span class="flag-badge fb-amber">WATCH</span>`;
+      }
+    } else {
+      const excess=vsRev!==null?Math.abs(vsRev):null;
+      if(excess!==null&&excess>thresh){
+        rowClass='flagrow';
+        badge=`<span class="flag-badge fb-red">FLAG</span>`;
+        flagMsg=it.name+' moved '+fmtP(chgPct)+' vs revenue growth of '+fmtP(revGrowth)+' — excess of '+fmtP(excess)+' exceeds threshold.';
+        allFlags.push({sev:'red',text:flagMsg});
+      } else if(excess!==null&&excess>thresh/2){
+        rowClass='warnrow';
+        badge=`<span class="flag-badge fb-amber">WATCH</span>`;
+        allFlags.push({sev:'amber',text:it.name+' movement of '+fmtP(chgPct)+' is diverging from revenue growth ('+fmtP(revGrowth)+'). Monitor closely.'});
+      }
+    }
+
+    const vsRevDisplay=it.isRev||it.isBS?'—':(vsRev!==null?fmtP(vsRev):'—');
+    const _cc=chg>=0?'var(--green)':'var(--red)';
+    const _pc=(chgPct||0)>=0?'var(--green)':'var(--red)';
+    const _ob=badge||'<span class="flag-badge" style="background:var(--surface3);color:var(--text3)">OK</span>';
+    vtHtml+=`<tr class="${rowClass}"><td>${it.name} ${badge}</td><td class="num">${fmt(it.v1)}</td><td class="num">${fmt(it.v2)}</td><td class="num" style="color:${_cc}">${fmt(chg)}</td><td class="num" style="color:${_pc}">${fmtP(chgPct)}</td><td class="num">${vsRevDisplay}</td><td>${_ob}</td></tr>`;
+  });
+
+  vtHtml+='</tbody></table></div></div>';
+
+  vtHtml=`<div class="msp-grid">
+    <div class="msp-card"><div class="msp-lbl">Revenue growth</div><div class="msp-val" style="color:${(revGrowth||0)>=0?'var(--green)':'var(--red)'}">${fmtP(revGrowth)}</div><div class="msp-sub">${y1} → ${y2}</div></div>
+    <div class="msp-card"><div class="msp-lbl">Variance threshold</div><div class="msp-val">${thresh}%</div><div class="msp-sub">above revenue growth = FLAG</div></div>
+    <div class="msp-card"><div class="msp-lbl">Flags raised</div><div class="msp-val" style="color:${allFlags.filter(f=>f.sev==='red').length>0?'var(--red)':'var(--green)'}">${allFlags.filter(f=>f.sev==='red').length}</div><div class="msp-sub">${allFlags.filter(f=>f.sev==='amber').length} watch items</div></div>
+  </div>`+vtHtml;
+
+  document.getElementById('variance-content').innerHTML=vtHtml;
+
+  // RATIOS
+  const cur2=inv2+deb2+cash2+oca2;
+  const cur1=inv1+deb1+cash1+oca1;
+  const quick2=cur2-inv2;
+  const quick1=cur1-inv1;
+
+  const ratios=[
+    {cat:'Liquidity',name:'Current Ratio',val2:tcl2?cur2/tcl2:null,val1:tcl1?cur1/tcl1:null,bench:'1.5x – 2.5x',lo:1.5,hi:2.5,fmt:'x',note:'Current assets / Current liabilities'},
+    {cat:'Liquidity',name:'Quick Ratio',val2:tcl2?quick2/tcl2:null,val1:tcl1?quick1/tcl1:null,bench:'1.0x – 1.5x',lo:1.0,hi:1.5,fmt:'x',note:'(Current assets – Inventory) / Current liabilities'},
+    {cat:'Liquidity',name:'Cash Ratio',val2:tcl2?cash2/tcl2:null,val1:tcl1?cash1/tcl1:null,bench:'0.5x – 1.0x',lo:0.5,hi:1.0,fmt:'x',note:'Cash & Bank / Current liabilities'},
+    {cat:'Profitability',name:'Gross Margin',val2:rev2?gp2/rev2*100:null,val1:rev1?gp1/rev1*100:null,bench:'30% – 60%',lo:30,hi:60,fmt:'%',note:'Gross Profit / Revenue × 100'},
+    {cat:'Profitability',name:'EBITDA Margin',val2:rev2?ebitda2/rev2*100:null,val1:rev1?ebitda1/rev1*100:null,bench:'15% – 30%',lo:15,hi:30,fmt:'%',note:'EBITDA / Revenue × 100'},
+    {cat:'Profitability',name:'Net Profit Margin',val2:rev2?pat2/rev2*100:null,val1:rev1?pat1/rev1*100:null,bench:'5% – 20%',lo:5,hi:20,fmt:'%',note:'PAT / Revenue × 100'},
+    {cat:'Profitability',name:'Return on Equity',val2:eq2?pat2/eq2*100:null,val1:eq1?pat1/eq1*100:null,bench:'15% – 25%',lo:15,hi:25,fmt:'%',note:'PAT / Shareholders Equity × 100'},
+    {cat:'Profitability',name:'Return on Assets',val2:ta2?pat2/ta2*100:null,val1:ta1?pat1/ta1*100:null,bench:'5% – 15%',lo:5,hi:15,fmt:'%',note:'PAT / Total Assets × 100'},
+    {cat:'Solvency',name:'Debt to Equity',val2:eq2?td2/eq2:null,val1:eq1?td1/eq1:null,bench:'0x – 2x',lo:0,hi:2,fmt:'x',lowerBetter:true,note:'Total Debt / Shareholders Equity'},
+    {cat:'Solvency',name:'Debt to EBITDA',val2:ebitda2?td2/ebitda2:null,val1:ebitda1?td1/ebitda1:null,bench:'0x – 3x',lo:0,hi:3,fmt:'x',lowerBetter:true,note:'Total Debt / EBITDA'},
+    {cat:'Solvency',name:'Interest Coverage',val2:int2?ebitda2/int2:null,val1:int1?ebitda1/int1:null,bench:'3x – 10x',lo:3,hi:10,fmt:'x',note:'EBITDA / Interest Expense'},
+    {cat:'Efficiency',name:'Asset Turnover',val2:ta2?rev2/ta2:null,val1:ta1?rev1/ta1:null,bench:'0.5x – 2.0x',lo:0.5,hi:2.0,fmt:'x',note:'Revenue / Total Assets'},
+    {cat:'Efficiency',name:'Debtor Days',val2:rev2?deb2/(rev2/365):null,val1:rev1?deb1/(rev1/365):null,bench:'30 – 60 days',lo:30,hi:60,fmt:'d',lowerBetter:true,note:'Trade Debtors / (Revenue / 365)'},
+    {cat:'Efficiency',name:'Inventory Days',val2:cogs2?inv2/(cogs2/365):null,val1:cogs1?inv1/(cogs1/365):null,bench:'30 – 90 days',lo:30,hi:90,fmt:'d',lowerBetter:true,note:'Inventory / (COGS / 365)'},
+    {cat:'Efficiency',name:'Creditor Days',val2:cogs2?pay2/(cogs2/365):null,val1:cogs1?pay1/(cogs1/365):null,bench:'30 – 60 days',lo:30,hi:60,fmt:'d',note:'Trade Payables / (COGS / 365)'},
+    {cat:'Efficiency',name:'Working Capital Ratio',val2:tcl2?(cur2-tcl2)/rev2:null,val1:tcl1?(cur1-tcl1)/rev1:null,bench:'0.1x – 0.3x',lo:0.1,hi:0.3,fmt:'x',note:'Net Working Capital / Revenue'},
+    {cat:'Tax',name:'Effective Tax Rate',val2:pbt2?tax2/pbt2*100:null,val1:pbt1?tax1/pbt1*100:null,bench:'22% – 35%',lo:22,hi:35,fmt:'%',note:'Tax Expense / PBT × 100'},
+    {cat:'Tax',name:'Tax to Revenue',val2:rev2?tax2/rev2*100:null,val1:rev1?tax1/rev1*100:null,bench:'3% – 10%',lo:3,hi:10,fmt:'%',note:'Tax Expense / Revenue × 100'},
+  ];
+
+  const cats=[...new Set(ratios.map(r=>r.cat))];
+  let rHtml='';
+  cats.forEach(cat=>{
+    rHtml+=`<div class="ratio-section"><div class="rs-title">${cat}</div><div class="ratio-grid">`;
+    ratios.filter(r=>r.cat===cat).forEach(r=>{
+      if(r.val2===null) return;
+      const display=r.fmt==='%'?fmtPct(r.val2):(r.fmt==='d'?r.val2.toFixed(0)+' days':fmtR(r.val2));
+      const display1=r.val1!==null?(r.fmt==='%'?fmtPct(r.val1):(r.fmt==='d'?r.val1.toFixed(0)+' days':fmtR(r.val1))):'—';
+      let cardClass='',status='';
+      if(r.lowerBetter){
+        if(r.val2<=r.lo){cardClass='good';status='STRONG';}
+        else if(r.val2<=r.hi){cardClass='';status='NORMAL';}
+        else{cardClass='flag';status='ELEVATED';allFlags.push({sev:'amber',text:r.name+' of '+display+' exceeds benchmark upper bound ('+r.bench+'). Requires audit attention.'});}
+      } else {
+        if(r.val2>=r.lo&&r.val2<=r.hi){cardClass='good';status='WITHIN RANGE';}
+        else if(r.val2<r.lo){cardClass='warn';status='BELOW RANGE';}
+        else{cardClass='flag';status='ABOVE RANGE';}
+      }
+      if(r.val1&&r.val2){
+        const ratioChg=pct(r.val2,r.val1);
+        if(Math.abs(ratioChg)>thresh*2 && cardClass!=='flag'){
+          cardClass='warn';
+          status='CHANGED SHARPLY';
+          allFlags.push({sev:'amber',text:r.name+' changed by '+fmtP(ratioChg)+' year-on-year ('+display1+' → '+display+'). Investigate drivers.'});
+        }
+      }
+      rHtml+=`<div class="ratio-card ${cardClass}">
+        <div class="rc-name">${r.name}</div>
+        <div class="rc-val">${display}</div>
+        <div class="rc-bench">Prior yr: ${display1} &nbsp;|&nbsp; Benchmark: ${r.bench}</div>
+        <div class="rc-status">${status}</div>
+        <div style="font-size:10px;color:var(--text3);margin-top:3px">${r.note}</div>
+      </div>`;
+    });
+    rHtml+='</div></div>';
+  });
+  document.getElementById('ratios-content').innerHTML=rHtml||'<div class="empty-state"><p>Enter financial data to see ratios.</p></div>';
+
+  // FLAGS PANEL
+  const redFlags=allFlags.filter(f=>f.sev==='red');
+  const amberFlags=allFlags.filter(f=>f.sev==='amber');
+  let fHtml='';
+  if(redFlags.length===0&&amberFlags.length===0){
+    fHtml='<div class="empty-state"><p>No significant flags raised. All variances are within threshold.</p></div>';
+  } else {
+    if(redFlags.length>0){
+      fHtml+=`<div class="flag-panel"><div class="fp-title"><span style="font-size:14px">▲</span> ${redFlags.length} audit flag${redFlags.length>1?'s':''} requiring explanation</div>`;
+      redFlags.forEach(f=>{ fHtml+=`<div class="fp-item"><div class="fp-icon">!</div><div class="fp-text">${f.text}</div></div>`; });
+      fHtml+='</div>';
+    }
+    if(amberFlags.length>0){
+      fHtml+=`<div style="background:var(--amber-light);border:1px solid var(--amber-border);border-radius:var(--rlg);padding:1.25rem;margin-bottom:1rem">
+        <div class="fp-title" style="color:var(--amber)"><span style="font-size:14px">◆</span> ${amberFlags.length} watch item${amberFlags.length>1?'s':''}</div>`;
+      amberFlags.forEach(f=>{ fHtml+=`<div class="fp-item" style="color:var(--amber)"><div class="fp-icon" style="background:var(--amber)">?</div><div class="fp-text" style="color:var(--text)">${f.text}</div></div>`; });
+      fHtml+='</div>';
+    }
+  }
+  document.getElementById('flags-content').innerHTML=fHtml;
+
+  // CHARTS
+  const chartLabels=[y1,y2];
+  const chartsData=[
+    {id:'ch1',label:'Revenue & Profitability',datasets:[
+      {label:'Revenue',data:[rev1,rev2],borderColor:'#1B4F8A',backgroundColor:'rgba(27,79,138,.12)'},
+      {label:'Gross Profit',data:[gp1,gp2],borderColor:'#1A7A45',backgroundColor:'rgba(26,122,69,.12)'},
+      {label:'EBITDA',data:[ebitda1,ebitda2],borderColor:'#B5620A',backgroundColor:'rgba(181,98,10,.12)'},
+      {label:'PAT',data:[pat1,pat2],borderColor:'#C0392B',backgroundColor:'rgba(192,57,43,.12)'}
+    ]},
+    {id:'ch2',label:'Balance Sheet — Assets',datasets:[
+      {label:'Fixed Assets',data:[fa1,fa2],borderColor:'#1B4F8A',backgroundColor:'rgba(27,79,138,.12)'},
+      {label:'Inventory',data:[inv1,inv2],borderColor:'#1A7A45',backgroundColor:'rgba(26,122,69,.12)'},
+      {label:'Trade Debtors',data:[deb1,deb2],borderColor:'#B5620A',backgroundColor:'rgba(181,98,10,.12)'},
+      {label:'Cash & Bank',data:[cash1,cash2],borderColor:'#6B6457',backgroundColor:'rgba(107,100,87,.12)'}
+    ]},
+    {id:'ch3',label:'Margins (%)',datasets:[
+      {label:'Gross Margin %',data:[rev1?gp1/rev1*100:0,rev2?gp2/rev2*100:0],borderColor:'#1A7A45',backgroundColor:'rgba(26,122,69,.12)'},
+      {label:'EBITDA Margin %',data:[rev1?ebitda1/rev1*100:0,rev2?ebitda2/rev2*100:0],borderColor:'#1B4F8A',backgroundColor:'rgba(27,79,138,.12)'},
+      {label:'Net Margin %',data:[rev1?pat1/rev1*100:0,rev2?pat2/rev2*100:0],borderColor:'#C0392B',backgroundColor:'rgba(192,57,43,.12)'}
+    ]},
+    {id:'ch4',label:'Debt & Equity',datasets:[
+      {label:'Total Debt',data:[td1,td2],borderColor:'#C0392B',backgroundColor:'rgba(192,57,43,.12)'},
+      {label:"Shareholders' Equity",data:[eq1,eq2],borderColor:'#1A7A45',backgroundColor:'rgba(26,122,69,.12)'}
+    ]}
+  ];
+
+  let cHtml='<div class="chart-grid">';
+  chartsData.forEach(ch=>{
+    cHtml+=`<div class="chart-wrap"><div class="cw-title">${ch.label}</div><canvas id="${ch.id}" height="180"></canvas></div>`;
+  });
+  cHtml+='</div>';
+  document.getElementById('charts-content').innerHTML=cHtml;
+
+  setTimeout(()=>{
+    chartsData.forEach(ch=>{
+      destroyChart(ch.id);
+      const ctx=document.getElementById(ch.id);
+      if(!ctx) return;
+      chartInstances[ch.id]=new Chart(ctx,{
+        type:'bar',
+        data:{labels:chartLabels,datasets:ch.datasets.map(d=>({...d,borderWidth:2,borderRadius:5}))},
+        options:{responsive:true,plugins:{legend:{labels:{font:{family:"'IBM Plex Sans',sans-serif",size:11},color:'#3B5A8A'}}},scales:{x:{ticks:{color:'#3B5A8A',font:{size:11}},grid:{color:'rgba(27,79,138,.05)'}},y:{ticks:{color:'#3B5A8A',font:{family:"'IBM Plex Mono',monospace",size:10}},grid:{color:'rgba(27,79,138,.08)'}}}}
+      });
+    });
+  },50);
+
+  // Switch to variance tab
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab')[1].classList.add('active');
+  document.getElementById('panel-variance').classList.add('active');
+}
+</script>
+</body>
+</html>
